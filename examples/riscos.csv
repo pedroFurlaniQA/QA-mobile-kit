@@ -1,0 +1,7 @@
+funcionalidade,impacto,probabilidade
+Checkout / pagamento,5,3
+Login e recuperação de senha,5,2
+Cadastro de cliente,4,4
+Histórico de pedidos,3,2
+Notificações push,2,3
+Tela de configurações,1,2

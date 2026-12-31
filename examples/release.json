@@ -1,0 +1,18 @@
+{
+  "criticos_abertos": 0,
+  "altos_abertos_sem_contorno": 0,
+  "altos_abertos_com_contorno": 1,
+  "cenarios_criticos_planejados": 24,
+  "cenarios_criticos_executados": 24,
+  "testes_automatizados_falhando": 0,
+  "testes_ignorados": 2,
+  "taxa_flakiness": 0.03,
+  "riscos_aceitos": [
+    {
+      "risco": "Cadastro falha com e-mail contendo espaço (contorno: orientar o cliente a remover o espaço)",
+      "responsavel": "Nome do PO (exemplo)",
+      "mitigacao": "Correção do trim no próximo patch, com monitoramento de erros de cadastro",
+      "prazo": "2027-01-15"
+    }
+  ]
+}

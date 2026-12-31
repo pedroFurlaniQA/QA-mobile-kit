@@ -1,0 +1,62 @@
+name: qa-kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_json:
+        description: "Caminho de um release.json para rodar o gate (opcional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Instalar pytest
+        run: python -m pip install pytest
+      - name: Rodar testes do qa-kit
+        run: python -m pytest -q
+
+  gate-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_json != ''
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Avaliar critérios de release
+        shell: bash
+        # 0 = Go e 1 = Go com ressalvas passam (a ressalva aparece no relatório).
+        # 2 = No-go bloqueia. 64 = entrada inválida também bloqueia.
+        run: |
+          set +e
+          python -m qa_kit release "${{ inputs.release_json }}" -o relatorio-release.md
+          codigo=$?
+          echo "Código de saída do gate: $codigo"
+          if [ "$codigo" -eq 0 ] || [ "$codigo" -eq 1 ]; then exit 0; fi
+          exit "$codigo"
+      - name: Mostrar relatório
+        if: always()
+        run: cat relatorio-release.md || true
+      - name: Publicar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-release
+          path: relatorio-release.md
+          if-no-files-found: ignore

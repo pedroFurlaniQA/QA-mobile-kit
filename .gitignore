@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Relatórios gerados localmente
+relatorio-release.md
+matriz-de-risco.md
+bugs/*.md
+
+# Dados reais nunca entram no repositório
+dados-reais/
+*.secret
+.env

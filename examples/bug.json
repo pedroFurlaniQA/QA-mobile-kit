@@ -1,0 +1,20 @@
+{
+  "titulo": "Botão Salvar não responde quando o campo de e-mail tem espaço no final",
+  "severidade": "Alta",
+  "reprodutibilidade": "Sempre",
+  "area": "Cadastro de cliente",
+  "ambiente": "Android 14, Pixel 7, app 2.3.1 (build 231)",
+  "versao": "2.3.1 (231)",
+  "pre_condicoes": ["Usuário logado", "Conta de teste sem cadastro prévio"],
+  "passos": [
+    "Abrir Cadastro de cliente",
+    "Preencher e-mail com 'teste@exemplo.com ' (espaço no final)",
+    "Preencher os demais campos obrigatórios",
+    "Tocar em Salvar"
+  ],
+  "resultado_obtido": "Nada acontece. Sem mensagem de erro e o cadastro não é criado.",
+  "resultado_esperado": "O e-mail é normalizado (espaço removido) e o cadastro é salvo, conforme critério CA-03.",
+  "impacto": "Clientes que colam e-mail com espaço não conseguem se cadastrar. Não há contorno conhecido.",
+  "evidencias": ["evidencias/cadastro-salvar-sem-resposta.mp4", "logs/cadastro-2026-12-30.txt"],
+  "observacoes": "Hipótese: validação do e-mail acontece antes do trim. Não confirmado."
+}
