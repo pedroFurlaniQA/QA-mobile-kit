@@ -1,0 +1,13 @@
+# Quem precisa aprovar mudanças na régua de qualidade.
+# Ative "Require review from Code Owners" na proteção da branch main para isto valer.
+*                              @pedroFurlaniQA
+
+# Limites do gate, cenários críticos, regras e pipeline: mudança aqui muda o que passa para produção.
+/qa-kit.toml                   @pedroFurlaniQA
+/cenarios-criticos.txt         @pedroFurlaniQA
+/qa_kit/release.py             @pedroFurlaniQA
+/qa_kit/coleta.py              @pedroFurlaniQA
+/qa_kit/guarda.py              @pedroFurlaniQA
+/.github/                      @pedroFurlaniQA
+/.claude/                      @pedroFurlaniQA
+/.pre-commit-config.yaml       @pedroFurlaniQA

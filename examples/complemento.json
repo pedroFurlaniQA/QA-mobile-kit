@@ -1,0 +1,23 @@
+{
+  "cenarios_criticos_planejados": 6,
+  "cenarios_criticos_executados": 6,
+  "cenarios_criticos_aprovados": 6,
+  "taxa_crash_free": 0.998,
+  "riscos_aceitos": [
+    {
+      "risco": "Cadastro falha com e-mail contendo espaço (contorno: orientar o cliente a remover o espaço)",
+      "responsavel": "Nome do PO (exemplo)",
+      "mitigacao": "Correção do trim no próximo patch, com monitoramento de erros de cadastro",
+      "prazo": "2099-01-15"
+    }
+  ],
+  "verificacoes": {
+    "performance": { "status": "ok", "evidencia": "https://exemplo.invalid/relatorios/perf-2.3.1" },
+    "seguranca": { "status": "ok", "evidencia": "https://exemplo.invalid/relatorios/sec-2.3.1" },
+    "acessibilidade": { "status": "ok", "evidencia": "Sessão com TalkBack e VoiceOver, charter ACC-07" },
+    "rollback": { "status": "nao_se_aplica", "justificativa": "Release sem migração de dados" },
+    "monitoramento": { "status": "ok", "evidencia": "Alerta de taxa de erro criado" },
+    "matriz_dispositivos": { "status": "ok", "evidencia": "matriz-de-dispositivos.md, 9 de 9 combinações de prioridade alta" },
+    "criterios_loja": { "status": "ok", "evidencia": "Pre-launch report do Google Play sem erro; TestFlight aprovado" }
+  }
+}

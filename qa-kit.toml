@@ -1,0 +1,9 @@
+# Configuração do gate para o próprio qa-kit (o kit passa pelo gate que ele implementa).
+# Mudança aqui muda a régua de qualidade: exige revisão do dono (veja .github/CODEOWNERS).
+
+[gate]
+modo = "bloqueante"
+limite_flakiness = 0.0
+max_testes_ignorados = 0
+exigir_origem = true
+max_idade_horas = 2

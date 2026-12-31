@@ -1,6 +1,6 @@
 # QA Quality Kit
 
-Um kit para **processos de qualidade** e para o dia a dia do QA: planejamento, testes exploratórios, reporte de bugs, gestão de risco, gate de release e métricas.
+Um kit para **processos de qualidade** em produtos reais, com foco em mobile: planejamento, testes exploratórios, reporte de bugs, gestão de risco, gate de release e métricas. O processo está escrito em `docs/` e é aplicado por código: coletor de dados, quality gates, hooks e guard rails.
 
 Inspirado no [mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers) (MIT), que automatiza testes exploratórios com agentes de IA. Aqui o foco é outro: **o QA pensando, decidindo e comunicando qualidade**. A automação e a IA entram como apoio, nunca como substituto do julgamento humano.
 
@@ -8,95 +8,111 @@ Inspirado no [mobile-agent-testers](https://github.com/pierridotite/mobile-agent
 
 | Peça | Para quê |
 |---|---|
-| **Documentos de processo** (`docs/`) | Fluxo de qualidade, exploratório, reporte, risco, release, IA no QA |
-| **Templates** (`templates/`) | Plano de teste, charter, bug report, matriz de risco, checklist, relatório |
-| **CLI `qa-kit`** (`qa_kit/`) | Cria documentos, valida bugs, calcula risco e avalia o gate de release |
+| **CLI `qa-kit`** (`qa_kit/`) | Cria documentos, valida bugs, calcula risco, coleta dados reais e avalia o gate de release |
+| **Coletor** (`qa-kit coletar`) | Monta os dados do gate a partir de JUnit XML e das issues do GitHub, com origem e digest |
+| **Gate de release** (`qa-kit release`) | Go / Go com ressalvas / No-go, com limites por projeto em `qa-kit.toml` |
+| **Hooks e guard rails** | pre-commit, pre-push, guarda de segredos, hook para agentes de IA, CODEOWNERS |
+| **CI** (`.github/workflows/`) | Lint, tipos, testes em Linux e Windows, pacote, e o kit passando pelo próprio gate. Workflow reutilizável para o pipeline do produto |
+| **Documentos de processo** (`docs/`) | Fluxo de qualidade, exploratório, reporte, risco, release, IA, mobile, gates |
+| **Templates** (`qa_kit/templates/`) | Plano de teste, charter, bug report, matriz de risco, matriz de dispositivos, checklist, relatório |
 | **Skill do Claude Code** (`.claude/skills/qa-planejamento/`) | Ajuda a planejar teste a partir de uma história ou release |
-| **Workflow de uso real** (`docs/07-workflow-de-uso-real.md`) | Passo a passo do refinamento à decisão de release, com donos, gates e rotina |
-| **CI** (`.github/workflows/qa-kit.yml`) | Testa o kit e roda o gate de release com métricas reais |
 | **Métricas** (`metricas/metricas.md`) | Fórmulas, interpretação e o que evitar |
 
 ## Início rápido
 
-Requisitos: Python 3.9 ou superior. Sem dependências externas para uso. `pytest` só para rodar os testes.
+Requisitos: Python 3.11 ou superior. Sem dependências externas para uso.
 
 ```powershell
-cd "C:\Users\Pedro\Documents\QA\POC's\qa-quality-kit"
-python -m pytest -q                                   # 43 testes do kit
-
-python -m qa_kit novo plano -o plano-de-teste.md      # cria documento a partir de template
-python -m qa_kit risco examples\riscos.csv            # matriz de risco no terminal
-python -m qa_kit bug examples\bug.json --validar      # valida um bug
-python -m qa_kit release examples\release.json        # gate de release
+pip install "git+https://github.com/pedroFurlaniQA/QA-mobile-kit"
 ```
+
+```powershell
+qa-kit novo plano -o plano-de-teste.md
+```
+
+Para desenvolver o kit:
+
+```powershell
+pip install -e ".[dev]"
+```
+
+```powershell
+pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+
+```powershell
+python -m pytest -q --cov
+```
+
+## Do teste ao gate, com dados reais
+
+```powershell
+qa-kit coletar --junit "reports\*.xml" --criticos cenarios-criticos.txt --github dono/app --complemento qa\complemento.json -o release.json
+```
+
+```powershell
+qa-kit release release.json -o relatorio-release.md --historico historico-gate.jsonl
+```
+
+O coletor lê o resultado da suíte e os bugs abertos. Pessoas informam só o que só pessoas sabem (riscos aceitos, verificações de performance, segurança, acessibilidade, rollback, cenários manuais), em um arquivo de complemento. O gate aplica os limites do `qa-kit.toml` do projeto e devolve:
+
+| Código | Recomendação | No pipeline |
+|---|---|---|
+| 0 | Go | Segue |
+| 1 | Go com ressalvas | Para até alguém com autoridade aprovar |
+| 2 | No-go | Falha |
+| 64 | Entrada inválida | Falha |
+
+Regras completas, configuração e como ligar no pipeline do produto: [docs/09-quality-gates-e-guard-rails.md](docs/09-quality-gates-e-guard-rails.md).
 
 ## Comandos
 
-### `novo`: criar documento a partir de template
-
-```powershell
-python -m qa_kit novo {plano|charter|bug|risco|release|relatorio} [-o ARQUIVO] [--force]
-```
-
-Não sobrescreve arquivo existente sem `--force`.
-
-### `bug`: validar e gerar o markdown de um bug
-
-```powershell
-python -m qa_kit bug BUG.json [-o BUG.md] [--validar]
-```
-
-O JSON segue [examples/bug.json](examples/bug.json). Campos obrigatórios: `titulo`, `severidade` (Crítica, Alta, Média, Baixa), `ambiente`, `versao`, `passos`, `resultado_obtido`, `resultado_esperado`. Avisos (ex.: severidade alta sem evidência) não bloqueiam.
-
-### `risco`: matriz de risco a partir de CSV
-
-```powershell
-python -m qa_kit risco riscos.csv [-o MATRIZ.md]
-```
-
-Colunas: `funcionalidade,impacto,probabilidade` (escala 1 a 5). Risco = impacto × probabilidade. Faixas: Alto (15 a 25), Médio (8 a 14), Baixo (1 a 7).
-
-### `release`: gate de critérios de saída
-
-```powershell
-python -m qa_kit release release.json [-o RELATORIO.md]
-```
-
-| Código | Recomendação |
+| Comando | O que faz |
 |---|---|
-| 0 | Go |
-| 1 | Go com ressalvas |
-| 2 | No-go |
-| 64 | Entrada inválida |
+| `qa-kit novo {plano,charter,bug,risco,dispositivos,release,relatorio} [-o ARQ] [--force]` | Cria documento a partir de template. Funciona de qualquer pasta |
+| `qa-kit bug BUG.json [--validar] [--conferir-evidencias] [-o BUG.md]` | Valida o bug e gera o markdown. Campos em [examples/bug.json](examples/bug.json) |
+| `qa-kit risco riscos.csv [-o MATRIZ.md]` | Matriz de risco: impacto × probabilidade (1 a 5), faixas configuráveis |
+| `qa-kit coletar --junit GLOB... [--criticos ARQ] [--github DONO/REPO] [--complemento ARQ] -o release.json` | Monta os dados do gate a partir de fontes reais |
+| `qa-kit release release.json [-o REL] [--formato md\|json] [--historico ARQ]` | Avalia o gate |
+| `qa-kit tendencia historico-gate.jsonl` | Evolução do gate entre releases |
+| `qa-kit validar ARQUIVOS...` | Valida bugs, release, complemento, CSV de risco e `qa-kit.toml` |
+| `qa-kit guarda ARQUIVOS...` | Barra segredos e dados pessoais (código 3) |
 
-As regras estão em [qa_kit/release.py](qa_kit/release.py) e seguem [docs/05-criterios-de-release.md](docs/05-criterios-de-release.md). Bloqueios: bug crítico aberto, bug alto sem contorno aprovado, cenário crítico não executado, teste automatizado falhando. Ressalvas: bug alto com contorno, risco aceito, flakiness acima de 5%, teste ignorado. Risco aceito precisa de responsável, mitigação e prazo.
+A opção global `--config ARQ` escolhe a configuração. Sem ela, o kit usa o `qa-kit.toml` da pasta atual, ou os padrões.
 
 ## Estrutura
 
 ```
 qa-quality-kit/
-├── README.md
-├── pyproject.toml
-├── qa_kit/                  # CLI (sem dependências externas)
+├── qa_kit/
 │   ├── cli.py               # comandos e códigos de saída
-│   ├── bug.py               # validação e markdown de bug
-│   ├── risco.py             # matriz de risco
+│   ├── config.py            # qa-kit.toml: limites por projeto
+│   ├── coleta.py            # JUnit + GitHub + complemento -> release.json
 │   ├── release.py           # gate de release
-│   └── modelos.py           # criação a partir de templates
-├── tests/                   # 43 testes (pytest)
-├── examples/                # bug.json, riscos.csv, release.json
-├── templates/               # modelos em markdown
-├── docs/                    # processo, exploratório, bugs, risco, release, IA, workflow
+│   ├── historico.py         # histórico e tendência do gate
+│   ├── guarda.py            # segredos e dados pessoais
+│   ├── bug.py, risco.py     # validação de bug e matriz de risco
+│   ├── modelos.py           # criação a partir de templates
+│   └── templates/           # modelos em markdown (vão dentro do pacote)
+├── tests/                   # pytest, cobertura mínima de 90%
+├── examples/                # bug, release, complemento, JUnit, manifesto, qa-kit.toml
+├── docs/                    # processo, de 01 a 09
 ├── metricas/metricas.md
-├── .claude/skills/qa-planejamento/SKILL.md
-└── .github/workflows/qa-kit.yml
+├── qa-kit.toml              # gate do próprio kit
+├── cenarios-criticos.txt    # cenários críticos do próprio kit
+├── .pre-commit-config.yaml
+├── .claude/                 # skill de planejamento e hook de guard rail para IA
+└── .github/                 # CI, gate reutilizável, CODEOWNERS, template de PR
 ```
 
 ## Limitações conhecidas
 
-- A CLI precisa rodar a partir da pasta do repositório, porque os templates ficam em `templates/`. Instalar via `pip` funciona para o código, mas o comando `novo` não encontra os templates fora da pasta.
-- O gate usa contagens que você informa. Ele não consulta Jira, GitHub nem a ferramenta de testes. Se os dados estiverem errados, a recomendação também estará.
-- Os limites (5% de flakiness, faixas de risco) são pontos de partida. Calibre com o time nas duas primeiras releases.
+- O coletor de bugs fala com as issues do GitHub. Para Jira ou outro tracker, as contagens entram pelo complemento e aparecem no relatório como informadas por pessoas.
+- O digest do `release.json` detecta edição depois da coleta, mas não é assinatura. A garantia forte é o arquivo ser gerado e consumido no mesmo pipeline.
+- Verificações de performance, segurança e acessibilidade são evidência informada por pessoas, com link. O kit confere que existem, não o conteúdo.
+- O guarda de dados sensíveis cobre padrões conhecidos. Mantenha o secret scanning do servidor ligado.
+- Os limites são pontos de partida. Calibre com o time nas duas primeiras releases, com `modo = "relatorio"`.
+- Parte dos gates depende de configuração do repositório (proteção de branch, revisores do ambiente). A lista está em [docs/09](docs/09-quality-gates-e-guard-rails.md).
 
 ## Princípios
 
@@ -104,6 +120,7 @@ qa-quality-kit/
 - **Risco guia o esforço.** Testar tudo com a mesma profundidade é desperdício.
 - **Bug report é comunicação.** Se o dev não reproduz em 5 minutos, o reporte falhou.
 - **Métrica sem contexto engana.** Número de bugs sozinho não diz nada.
+- **Ausência de dado nunca vira aprovação.** Na dúvida, o gate bloqueia.
 - **O gate recomenda, não decide.** Quem decide é o time e o dono do produto.
 - **Automação e IA são ferramentas.** Resultados não determinísticos precisam de revisão humana.
 
@@ -116,7 +133,9 @@ qa-quality-kit/
 5. [Critérios de release](docs/05-criterios-de-release.md)
 6. [IA no QA](docs/06-ia-no-qa.md)
 7. [Workflow de uso real](docs/07-workflow-de-uso-real.md)
-8. [Referências](docs/referencias.md)
+8. [QA mobile](docs/08-mobile.md)
+9. [Quality gates e guard rails](docs/09-quality-gates-e-guard-rails.md)
+10. [Referências](docs/referencias.md)
 
 Ver também o [CHANGELOG](CHANGELOG.md).
 

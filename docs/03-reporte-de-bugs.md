@@ -38,7 +38,7 @@ Escala sugerida para severidade:
 - **Evidência é obrigatória** para bugs de UI e de integração.
 - **Inclua o dado usado** (sem expor dado sensível; use dado de teste ou mascarado).
 
-Template: [bug-report.md](../templates/bug-report.md).
+Template: [bug-report.md](../qa_kit/templates/bug-report.md).
 
 ## Triagem
 

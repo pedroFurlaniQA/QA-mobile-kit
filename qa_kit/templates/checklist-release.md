@@ -18,7 +18,7 @@
 
 ## Funcional
 
-- [ ] Cenários críticos da matriz de risco executados
+- [ ] Cenários críticos da matriz de risco executados e aprovados
 - [ ] Fluxo principal de ponta a ponta validado
 - [ ] Regras de negócio alteradas validadas
 - [ ] Sessões exploratórias concluídas para áreas de risco alto
@@ -34,7 +34,8 @@
 - [ ] Performance dos fluxos críticos dentro do esperado
 - [ ] Acessibilidade básica nos fluxos principais
 - [ ] Segurança: autenticação, autorização, dados sensíveis
-- [ ] Compatibilidade de dispositivos e navegadores alvo
+- [ ] Compatibilidade de dispositivos e navegadores alvo (mobile: `qa-kit novo dispositivos`)
+- [ ] Mobile: sessões sem crash da versão beta acima do mínimo e critérios de loja atendidos
 
 ## Dados e operação
 
@@ -45,12 +46,14 @@
 
 ## Bugs
 
+- [ ] Zero bugs abertos sem severidade (triagem em dia)
 - [ ] Zero críticos abertos
 - [ ] Zero altos abertos sem contorno aprovado pelo PO
 - [ ] Bugs médios e baixos listados com ação decidida
 
 ## Decisão
 
+- Dados do gate vieram do coletor (`qa-kit coletar`), com commit e build: sim / não
 - Recomendação do QA: Go / Go com ressalvas / No-go
 - Riscos aceitos (com responsável, mitigação e prazo):
 - Decisão final (time / PO):

@@ -55,3 +55,38 @@ def test_markdown_tem_cabecalho_e_linha_por_item():
     md = para_markdown([ItemDeRisco("A", 2, 2), ItemDeRisco("B", 5, 5)])
     assert md.splitlines()[0].startswith("| Funcionalidade")
     assert "| B | 5 | 5 | 25 | Alto |" in md
+
+
+def test_faixas_configuraveis():
+    from qa_kit.config import ConfigRisco
+
+    faixas = ConfigRisco(alto=20, medio=10)
+    assert nivel_para(16, faixas) == "Médio"
+    assert ItemDeRisco("A", 4, 4, faixas).nivel == "Médio"
+
+
+@pytest.mark.parametrize(
+    "linha, trecho",
+    [
+        ("X,5", "está vazio"),
+        ("X,5,", "está vazio"),
+        ("Checkout, cartão,5,3", "colunas demais"),
+        (",5,3", "não pode ser vazia"),
+    ],
+)
+def test_csv_com_linha_mal_formada_explica_o_problema(tmp_path, linha, trecho):
+    arquivo = tmp_path / "r.csv"
+    arquivo.write_text(f"funcionalidade,impacto,probabilidade\n{linha}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=trecho):
+        ler_csv(arquivo)
+
+
+def test_csv_so_com_cabecalho_e_rejeitado(tmp_path):
+    arquivo = tmp_path / "r.csv"
+    arquivo.write_text("funcionalidade,impacto,probabilidade\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="nenhuma funcionalidade"):
+        ler_csv(arquivo)
+
+
+def test_markdown_escapa_barra_vertical():
+    assert "| A \\| B | 2 |" in para_markdown([ItemDeRisco("A | B", 2, 2)])
