@@ -1,0 +1,11 @@
+# Cenários críticos do próprio kit: se um destes sumir, for ignorado ou falhar, o gate bloqueia.
+# Formato: classname::name do JUnit gerado pelo pytest.
+tests.test_release::test_json_vazio_e_entrada_invalida
+tests.test_release::test_zero_cenarios_planejados_bloqueia
+tests.test_release::test_bug_critico_aberto_e_no_go
+tests.test_release::test_dados_alterados_depois_da_coleta_bloqueiam
+tests.test_release::test_risco_aceito_vencido_bloqueia
+tests.test_coleta::test_coletor_nao_preenche_zero_por_omissao
+tests.test_coleta::test_bug_sem_severidade_conta_como_sem_triagem
+tests.test_guarda::test_token_do_github_e_bloqueado
+tests.test_cli::test_todo_template_do_pacote_tem_um_tipo

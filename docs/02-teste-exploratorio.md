@@ -11,7 +11,7 @@ Cada sessão tem um **charter** (missão), um tempo fixo e um resultado.
 3. **Execução:** registrar notas em tempo real (o que foi feito, o que foi observado, dúvidas).
 4. **Debrief:** 10 minutos ao final. O que foi descoberto, o que fica para outra sessão, bugs abertos.
 
-Template: [charter-sessao-exploratoria.md](../templates/charter-sessao-exploratoria.md).
+Template: [charter-sessao-exploratoria.md](../qa_kit/templates/charter-sessao-exploratoria.md).
 
 ## Tipos de sessão úteis
 

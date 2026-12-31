@@ -27,7 +27,7 @@ O que este plano pretende validar e por quê.
 |---|---|---|---|---|
 | | | | | |
 
-Veja [análise de risco](../docs/04-analise-de-risco.md).
+Veja [análise de risco](https://github.com/pedroFurlaniQA/QA-mobile-kit/blob/main/docs/04-analise-de-risco.md).
 
 ## 4. Estratégia de teste
 
@@ -58,7 +58,7 @@ Veja [análise de risco](../docs/04-analise-de-risco.md).
 - [ ]
 
 **Saída:**
-- [ ] Ver [critérios de release](../docs/05-criterios-de-release.md)
+- [ ] Ver [critérios de release](https://github.com/pedroFurlaniQA/QA-mobile-kit/blob/main/docs/05-criterios-de-release.md)
 
 ## 8. Cronograma
 

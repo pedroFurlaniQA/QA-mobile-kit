@@ -77,11 +77,14 @@ Confira os itens com o usuário. Não marque nada como feito sem evidência que 
 
 ### 6. Recomendação de release
 
-Peça ou monte o JSON com as métricas (veja `examples/release.json`) e rode:
+Os números do gate vêm do coletor, nunca de você. Não escreva nem edite contagens de teste ou de bug em um `release.json`: o arquivo tem digest e a edição vira No-go.
 
 ```powershell
-python -m qa_kit release release.json -o relatorio-release.md
+qa-kit coletar --junit "reports\*.xml" --criticos cenarios-criticos.txt --github dono/app --complemento complemento.json -o release.json
+qa-kit release release.json -o relatorio-release.md
 ```
+
+O complemento (riscos aceitos, verificações, cenários manuais) é informado por pessoas. Ajude a montar o arquivo, mas não preencha `status: ok` sem evidência que o usuário tenha fornecido. Não altere limites no `qa-kit.toml` para o gate passar.
 
 Códigos de saída: `0` = Go, `1` = Go com ressalvas, `2` = No-go. Explique os bloqueios e as ressalvas com as palavras do relatório. Se houver risco aceito, confirme que tem responsável, mitigação e prazo. Sem isso, o gate já rejeita.
 

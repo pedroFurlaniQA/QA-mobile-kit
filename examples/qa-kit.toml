@@ -1,0 +1,34 @@
+# Exemplo de configuração para um app mobile em produção.
+# Copie para a raiz do repositório do produto como qa-kit.toml e calibre com o time.
+# Chave desconhecida é erro: limite digitado errado não vira "padrão" em silêncio.
+
+[gate]
+# "relatorio" nas duas primeiras releases (calibração); depois "bloqueante".
+modo = "bloqueante"
+limite_flakiness = 0.05
+max_testes_ignorados = 0
+# Em pipeline, dado sem commit, build, fontes e digest é bloqueio.
+exigir_origem = true
+max_idade_horas = 24
+min_crash_free = 0.995
+verificacoes_obrigatorias = [
+    "performance",
+    "seguranca",
+    "acessibilidade",
+    "rollback",
+    "monitoramento",
+    "matriz_dispositivos",
+    "criterios_loja",
+]
+
+[risco]
+alto = 15
+medio = 8
+
+[github]
+label_bug = "bug"
+label_critica = "sev:critica"
+label_alta = "sev:alta"
+label_media = "sev:media"
+label_baixa = "sev:baixa"
+label_contorno = "contorno-aprovado"

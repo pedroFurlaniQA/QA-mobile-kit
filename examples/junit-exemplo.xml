@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="app" tests="5">
+    <testcase classname="checkout.PagamentoTest" name="paga_com_cartao_aprovado" time="2.1"/>
+    <testcase classname="checkout.PagamentoTest" name="recusa_cartao_sem_limite" time="1.4"/>
+    <testcase classname="login.LoginTest" name="entra_com_credenciais_validas" time="0.9"/>
+    <testcase classname="perfil.PerfilTest" name="troca_foto" time="0.5">
+      <skipped message="aguardando correção do BUG-042"/>
+    </testcase>
+    <testcase classname="pedidos.HistoricoTest" name="lista_pedidos" time="1.1"/>
+  </testsuite>
+</testsuites>

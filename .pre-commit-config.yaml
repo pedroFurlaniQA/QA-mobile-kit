@@ -1,0 +1,44 @@
+# Hooks locais: rodam as mesmas verificações do CI antes do commit e do push.
+# Instalar uma vez:  pip install -e ".[dev]"  &&  pre-commit install --hook-type pre-commit --hook-type pre-push
+# Todos os hooks usam o ambiente Python ativo (language: system), sem baixar código de terceiros.
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: guarda
+        name: guarda (segredos e dados pessoais)
+        entry: python -m qa_kit guarda
+        language: system
+        stages: [pre-commit]
+      - id: ruff-format
+        name: ruff format
+        entry: python -m ruff format --check
+        language: system
+        types: [python]
+        stages: [pre-commit]
+      - id: ruff
+        name: ruff check
+        entry: python -m ruff check
+        language: system
+        types: [python]
+        stages: [pre-commit]
+      - id: mypy
+        name: mypy (strict)
+        entry: python -m mypy
+        language: system
+        pass_filenames: false
+        files: ^qa_kit/
+        stages: [pre-commit]
+      - id: validar-dados
+        name: qa-kit validar (bugs, release, complemento, risco, configuração)
+        entry: python -m qa_kit validar
+        language: system
+        files: ^(examples/.*\.(json|csv|toml)|bugs/.*\.json|qa-kit\.toml)$
+        stages: [pre-commit]
+      - id: testes
+        name: pytest com cobertura mínima
+        entry: python -m pytest -q --cov
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

@@ -21,7 +21,7 @@ Refinamento → Planejamento → Execução → Reporte → Decisão de release 
 
 **Objetivo:** decidir o que será testado, com que profundidade e em quanto tempo.
 
-- Escrever o [plano de teste](../templates/plano-de-teste.md) para mudanças médias e grandes. Para mudanças pequenas, basta a nota de risco.
+- Escrever o [plano de teste](../qa_kit/templates/plano-de-teste.md) para mudanças médias e grandes. Para mudanças pequenas, basta a nota de risco.
 - Definir **escopo** e, explicitamente, **o que não será testado** e por quê.
 - Montar a matriz de cobertura: quais cenários são críticos, quais são secundários.
 - Combinar ambientes, dados de teste e acessos com antecedência.
@@ -57,7 +57,7 @@ Refinamento → Planejamento → Execução → Reporte → Decisão de release 
 - O QA **recomenda**. Quem decide o release é o time, com o dono do produto.
 - Se houver risco aceito, registrar quem aceitou, o quê e por quê.
 
-**Saída:** recomendação registrada no [relatório de qualidade](../templates/relatorio-de-qualidade.md).
+**Saída:** recomendação registrada no [relatório de qualidade](../qa_kit/templates/relatorio-de-qualidade.md).
 
 ## 6. Pós-release
 

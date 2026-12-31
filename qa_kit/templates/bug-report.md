@@ -11,6 +11,7 @@
 | Versão / build | |
 | Ambiente | SO, dispositivo, navegador, ambiente |
 | Reportado por / data | |
+| Apoio de IA | Não / Sim (qual parte: achado, passos, redação) e quem reproduziu |
 
 ## Pré-condições
 

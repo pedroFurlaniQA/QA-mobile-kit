@@ -43,7 +43,7 @@ Riscos aceitos: (responsável, mitigação, prazo)
 
 ## 5. Métricas
 
-Use as métricas definidas em [metricas/metricas.md](../metricas/metricas.md). Inclua apenas as que ajudam a decidir.
+Use as métricas definidas em [metricas/metricas.md](https://github.com/pedroFurlaniQA/QA-mobile-kit/blob/main/metricas/metricas.md). Inclua apenas as que ajudam a decidir.
 
 ## 6. Tendência e aprendizado
 

@@ -1,0 +1,5 @@
+# Cenários críticos automatizados: um id por linha, no formato classname::name do JUnit.
+# Planejado = está aqui. Se o teste for apagado ou ignorado, o gate bloqueia.
+checkout.PagamentoTest::paga_com_cartao_aprovado
+checkout.PagamentoTest::recusa_cartao_sem_limite
+login.LoginTest::entra_com_credenciais_validas

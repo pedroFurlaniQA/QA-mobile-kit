@@ -1,17 +1,31 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
 *.egg-info/
 build/
 dist/
 .venv/
 
-# Relatórios gerados localmente
-relatorio-release.md
-matriz-de-risco.md
-bugs/*.md
+# Relatórios gerados localmente (só na raiz: o '/' evita ignorar templates de mesmo nome)
+/relatorio-release.md
+/relatorio-release.json
+/matriz-de-risco.md
+/release.json
+/historico-gate.jsonl
+/reports/
+/bugs/*.md
 
 # Dados reais nunca entram no repositório
 dados-reais/
 *.secret
 .env
+.env.*
+!.env.example
+
+# Configuração local do Claude Code
+.claude/settings.local.json

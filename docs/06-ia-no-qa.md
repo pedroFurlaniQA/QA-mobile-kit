@@ -30,9 +30,17 @@ IA pode acelerar parte do trabalho de QA. Ela **não** deve decidir qualidade so
 ## Princípios de uso
 
 1. **Humano no loop.** Toda saída de IA que vira ação passa por revisão.
-2. **Rastreabilidade.** Registre que parte foi gerada ou apoiada por IA, para auditoria.
+2. **Rastreabilidade.** Registre que parte foi gerada ou apoiada por IA, para auditoria. No bug em JSON, use `"apoio_ia": true`: o validador exige evidência, porque achado de IA é hipótese até alguém reproduzir.
 3. **Dados protegidos.** Use dados fictícios ou anonimizados.
 4. **Medir o ganho.** Se a IA não economiza tempo real ou não melhora a qualidade do resultado, não use por hábito.
+
+## Guard rails para agentes de IA neste repositório
+
+O hook `.claude/hooks/guarda_ia.py` roda antes de cada ação do Claude Code e aplica estas regras em código, não em confiança:
+
+- **Bloqueia** leitura e escrita em `dados-reais/`, `.env` e arquivos de credencial.
+- **Bloqueia** comandos que furam os gates: `--no-verify`, `pre-commit uninstall`, `git push --force`.
+- **Pede confirmação humana** para editar a régua do gate: `qa-kit.toml`, `cenarios-criticos.txt` e `CODEOWNERS`.
 
 ## Automação de testes
 

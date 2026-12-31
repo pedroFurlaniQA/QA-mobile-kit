@@ -4,59 +4,136 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
-    inputs:
-      release_json:
-        description: "Caminho de um release.json para rodar o gate (opcional)"
-        required: false
-        default: ""
 
+# Mínimo privilégio: só leitura. O gate lê as issues para contar bugs abertos.
 permissions:
   contents: read
 
-jobs:
-  testes:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.9", "3.12"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Instalar pytest
-        run: python -m pip install pytest
-      - name: Rodar testes do qa-kit
-        run: python -m pytest -q
+concurrency:
+  group: qa-kit-${{ github.ref }}
+  cancel-in-progress: true
 
-  gate-release:
-    if: github.event_name == 'workflow_dispatch' && inputs.release_json != ''
-    needs: testes
+jobs:
+  estatico:
+    name: Lint, formato e tipos
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Avaliar critérios de release
-        shell: bash
-        # 0 = Go e 1 = Go com ressalvas passam (a ressalva aparece no relatório).
-        # 2 = No-go bloqueia. 64 = entrada inválida também bloqueia.
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff format --check .
+      - run: python -m ruff check .
+      - run: python -m mypy
+      - name: Guarda (segredos e dados pessoais em tudo que está versionado)
+        run: git ls-files -z | xargs -0 python -m qa_kit guarda
+      - name: Validar exemplos e configuração
+        run: python -m qa_kit validar examples/*.json examples/*.csv examples/*.toml qa-kit.toml
+
+  testes:
+    name: Testes (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - name: Testes com cobertura mínima (falha abaixo de 90%)
+        run: python -m pytest -q --cov --cov-report=term-missing --junitxml=reports/junit.xml
+      - name: Publicar resultado dos testes
+        if: always() && matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit
+          path: reports/junit.xml
+          if-no-files-found: error
+
+  pacote:
+    name: Pacote instalável fora do repositório
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build
+      - run: python -m build
+      - name: Instalar o wheel em ambiente limpo e usar fora da pasta do repo
+        run: |
+          python -m venv /tmp/limpo
+          /tmp/limpo/bin/pip install dist/*.whl
+          cd /tmp
+          for tipo in plano charter bug risco release relatorio dispositivos; do
+            /tmp/limpo/bin/qa-kit novo "$tipo" -o "/tmp/docs/$tipo.md"
+          done
+          /tmp/limpo/bin/qa-kit --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+
+  gate:
+    name: Gate de release (o kit passa pelo próprio gate)
+    needs: [estatico, testes, pacote]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: junit
+          path: reports
+      - name: Coletar dados reais (JUnit + issues do GitHub)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
+        run: |
+          python -m qa_kit coletar --junit reports/junit.xml --criticos cenarios-criticos.txt \
+            --github "$REPOSITORIO" -o release.json
+      - name: Avaliar o gate
         run: |
           set +e
-          python -m qa_kit release "${{ inputs.release_json }}" -o relatorio-release.md
+          python -m qa_kit release release.json -o relatorio-release.md --historico historico-gate.jsonl
           codigo=$?
-          echo "Código de saída do gate: $codigo"
-          if [ "$codigo" -eq 0 ] || [ "$codigo" -eq 1 ]; then exit 0; fi
+          cat relatorio-release.md >> "$GITHUB_STEP_SUMMARY"
+          echo "Código do gate: $codigo (0 Go, 1 ressalvas, 2 No-go, 64 entrada inválida)"
+          # No kit, ressalva também bloqueia: não há PO para aceitar risco em uma biblioteca.
           exit "$codigo"
-      - name: Mostrar relatório
+      - name: Publicar evidências do gate
         if: always()
-        run: cat relatorio-release.md || true
-      - name: Publicar relatório
-        if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: relatorio-release
-          path: relatorio-release.md
-          if-no-files-found: ignore
+          name: gate-release
+          path: |
+            release.json
+            relatorio-release.md
+            historico-gate.jsonl
+          if-no-files-found: warn

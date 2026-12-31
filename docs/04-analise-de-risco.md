@@ -16,7 +16,7 @@ Para cada funcionalidade ou fluxo:
 | Médio | 8 a 14 | Teste planejado dos cenários principais + exploratório leve |
 | Baixo | 1 a 7 | Smoke test e verificação de regressão básica |
 
-Template: [matriz-de-risco.md](../templates/matriz-de-risco.md).
+Template: [matriz-de-risco.md](../qa_kit/templates/matriz-de-risco.md).
 
 ## Fatores que aumentam a probabilidade
 

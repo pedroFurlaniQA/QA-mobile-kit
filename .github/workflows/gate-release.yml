@@ -1,0 +1,116 @@
+# Gate de release reutilizável para repositórios de produto.
+#
+# Uso no pipeline do produto (depois do job que roda os testes e publica o JUnit como artefato):
+#
+#   gate:
+#     needs: testes
+#     permissions: { contents: read, issues: read }
+#     uses: pedroFurlaniQA/QA-mobile-kit/.github/workflows/gate-release.yml@<SHA do commit do kit>
+#     with:
+#       artefato-junit: junit
+#       complemento: qa/complemento.json
+#
+# Go (0) segue. Go com ressalvas (1) para no ambiente "release-com-ressalvas": configure
+# revisores obrigatórios nele (Settings > Environments) para o PO aprovar os riscos.
+# No-go (2) e entrada inválida (64) falham o pipeline.
+name: gate-release
+
+on:
+  workflow_call:
+    inputs:
+      artefato-junit:
+        description: Nome do artefato com os arquivos JUnit XML da suíte
+        required: true
+        type: string
+      criticos:
+        description: Manifesto de cenários críticos automatizados
+        type: string
+        default: cenarios-criticos.txt
+      complemento:
+        description: JSON com riscos aceitos, verificações e cenários manuais (vazio = sem complemento)
+        type: string
+        default: ""
+      config:
+        description: Configuração do gate
+        type: string
+        default: qa-kit.toml
+      versao-kit:
+        description: Tag ou SHA do qa-kit a instalar (use SHA em produção)
+        type: string
+        default: main
+    outputs:
+      codigo:
+        description: "0 Go, 1 Go com ressalvas, 2 No-go, 64 entrada inválida"
+        value: ${{ jobs.avaliar.outputs.codigo }}
+
+permissions:
+  contents: read
+
+jobs:
+  avaliar:
+    name: Coletar e avaliar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      codigo: ${{ steps.gate.outputs.codigo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Instalar o qa-kit
+        env:
+          VERSAO_KIT: ${{ inputs.versao-kit }}
+        run: python -m pip install "git+https://github.com/pedroFurlaniQA/QA-mobile-kit@${VERSAO_KIT}"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artefato-junit }}
+          path: qa-kit-junit
+      - name: Coletar dados reais
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
+          CRITICOS: ${{ inputs.criticos }}
+          COMPLEMENTO: ${{ inputs.complemento }}
+          CONFIG: ${{ inputs.config }}
+        run: |
+          argumentos=(--junit "qa-kit-junit/**/*.xml" --criticos "$CRITICOS" --github "$REPOSITORIO")
+          if [ -n "$COMPLEMENTO" ]; then argumentos+=(--complemento "$COMPLEMENTO"); fi
+          qa-kit --config "$CONFIG" coletar "${argumentos[@]}" -o release.json
+      - name: Avaliar o gate
+        id: gate
+        env:
+          CONFIG: ${{ inputs.config }}
+        run: |
+          set +e
+          qa-kit --config "$CONFIG" release release.json -o relatorio-release.md
+          codigo=$?
+          cat relatorio-release.md >> "$GITHUB_STEP_SUMMARY"
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          if [ "$codigo" -eq 0 ] || [ "$codigo" -eq 1 ]; then exit 0; fi
+          exit "$codigo"
+      - name: Publicar evidências do gate
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-release
+          path: |
+            release.json
+            relatorio-release.md
+          if-no-files-found: warn
+
+  aceitar-ressalvas:
+    name: Aceite humano das ressalvas
+    needs: avaliar
+    if: needs.avaliar.outputs.codigo == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Com revisores obrigatórios neste ambiente, o pipeline espera a aprovação de quem decide.
+    environment: release-com-ressalvas
+    steps:
+      - run: echo "Ressalvas aceitas por quem aprovou este ambiente. Veja o relatório no artefato gate-release."

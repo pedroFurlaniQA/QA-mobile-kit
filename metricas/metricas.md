@@ -51,6 +51,17 @@ Regra geral: defina a métrica, a fórmula, a fonte de dados, a frequência e **
 |---|---|---|
 | **Taxa de falso positivo** | Achados não confirmados ÷ total de achados | Acompanhe por ferramenta. Alta = não confiar no resultado sem revisão. |
 
+### Mobile
+
+| Métrica | Fórmula | Interpretação |
+|---|---|---|
+| **Sessões sem crash** (crash-free) | Sessões sem crash ÷ total de sessões da versão | Mínimo definido em `min_crash_free` no `qa-kit.toml`. Abaixo dele o gate bloqueia. |
+| **Cobertura da matriz de dispositivos** | Combinações de prioridade alta testadas ÷ planejadas | Deve ser 100% antes do release. |
+
+## De onde vêm os números
+
+O comando `qa-kit release --historico historico-gate.jsonl` grava uma linha por avaliação e `qa-kit tendencia historico-gate.jsonl` mostra a evolução: recomendação, bloqueios, testes falhando, ignorados e flakiness por release, além de quantas avaliações usaram dados digitados à mão.
+
 ## Métricas a evitar
 
 - **Número de bugs encontrados por QA** como meta individual. Incentiva relatar bug fraco e desencoraja testar bem.
